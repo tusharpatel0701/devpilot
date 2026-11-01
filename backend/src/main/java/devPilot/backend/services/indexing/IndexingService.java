@@ -28,7 +28,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class IndexingService {
 
-    private static final int VECTOR_BATCH_SIZE = 32;
+    private static final int VECTOR_BATCH_SIZE = 16;
     private static final int PROGRESS_EVERY_N_FILES = 5;
 
     private final RepoRepository repoRepository;
@@ -160,7 +160,8 @@ public class IndexingService {
         }
 
         if (!batch.isEmpty()) {
-            vectorStore.add(batch);
+            vectorStore.add(new ArrayList<>(batch));
+            batch.clear();
         }
 
         markReady(

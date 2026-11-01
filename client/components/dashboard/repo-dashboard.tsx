@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+
 import {
   AlertCircle,
   FolderGit2,
@@ -16,27 +18,46 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { DashboardHeader } from "@/components/dashboard/dashboard-header";
 import { OverviewDashboard } from "@/components/dashboard/overview-dashboard";
 import { RepoCard } from "@/components/dashboard/repo-card";
-import { useRepos, useRefreshRepos, useStartIndexing } from "@/hooks/use-repo";
 
-type StatusFilter = "ALL" | "COMPLETED" | "INDEXING" | "FAILED" | "PENDING";
+import {
+  useRepos,
+  useRefreshRepos,
+  useStartIndexing,
+} from "@/hooks/use-repo";
 
-const FILTERS: { value: StatusFilter; label: string; dot?: string }[] = [
+type StatusFilter =
+  | "ALL"
+  | "READY"
+  | "INDEXING"
+  | "FAILED"
+  | "PENDING";
+
+const FILTERS: {
+  value: StatusFilter;
+  label: string;
+  dot?: string;
+}[] = [
   { value: "ALL", label: "All" },
-  { value: "COMPLETED", label: "Indexed", dot: "bg-emerald-500" },
+  { value: "READY", label: "Indexed", dot: "bg-emerald-500" },
   { value: "INDEXING", label: "Indexing", dot: "bg-indigo-500" },
   { value: "FAILED", label: "Failed", dot: "bg-red-500" },
-  { value: "PENDING", label: "Not indexed", dot: "bg-muted-foreground/50" },
+  {
+    value: "PENDING",
+    label: "Not indexed",
+    dot: "bg-muted-foreground/50",
+  },
 ];
 
-/** Anything that is not indexed, indexing or failed counts as "not indexed". */
+/** Convert backend index status into dashboard filter category. */
 function getBucket(indexStatus: string): StatusFilter {
   if (
-    indexStatus === "COMPLETED" ||
+    indexStatus === "READY" ||
     indexStatus === "INDEXING" ||
     indexStatus === "FAILED"
   ) {
     return indexStatus;
   }
+
   return "PENDING";
 }
 
@@ -48,6 +69,7 @@ function RepoCardSkeleton() {
       <div className="space-y-5 p-5">
         <div className="flex items-center gap-3.5">
           <Skeleton className="h-12 w-12 shrink-0 rounded-2xl" />
+
           <div className="flex-1 space-y-2">
             <Skeleton className="h-3 w-1/4" />
             <Skeleton className="h-5 w-2/3" />
@@ -76,8 +98,15 @@ function RepoCardSkeleton() {
 }
 
 export function RepoDashboard() {
+  const router = useRouter();
+
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
+  const [statusFilter, setStatusFilter] =
+    useState<StatusFilter>("ALL");
+
+  // Tracks the repository whose indexing was started by this user.
+  const [activeIndexRepoId, setActiveIndexRepoId] =
+    useState<string | null>(null);
 
   const {
     data: repos = [],
@@ -87,46 +116,87 @@ export function RepoDashboard() {
     error,
     refetch,
   } = useRepos();
+
   const refreshMutation = useRefreshRepos();
   const indexMutation = useStartIndexing();
 
-  // Search narrows the list first, so the filter counts always match the search.
+  // Automatically navigate when the selected repository becomes READY.
+  useEffect(() => {
+    if (!activeIndexRepoId || !indexMutation.isSuccess) {
+      return;
+    }
+
+    const activeRepo = repos.find(
+      (repo) => repo.id === activeIndexRepoId
+    );
+
+    if (activeRepo?.indexStatus === "READY") {
+      router.replace(`/chat/${activeRepo.id}`);
+    }
+  }, [
+    repos,
+    activeIndexRepoId,
+    indexMutation.isSuccess,
+    router,
+  ]);
+
+  // Search repositories.
   const searchedRepos = useMemo(() => {
     const term = search.trim().toLowerCase();
+
     if (!term) return repos;
+
     return repos.filter((repo) =>
-      [repo.name, repo.fullName, repo.owner, repo.description, repo.language]
-        .some((value) => value?.toLowerCase().includes(term))
+      [
+        repo.name,
+        repo.fullName,
+        repo.owner,
+        repo.description,
+        repo.language,
+      ].some((value) => value?.toLowerCase().includes(term))
     );
   }, [repos, search]);
 
+  // Calculate status counts.
   const counts = useMemo(() => {
     const result: Record<StatusFilter, number> = {
       ALL: searchedRepos.length,
-      COMPLETED: 0,
+      READY: 0,
       INDEXING: 0,
       FAILED: 0,
       PENDING: 0,
     };
+
     for (const repo of searchedRepos) {
       result[getBucket(repo.indexStatus)] += 1;
     }
+
     return result;
   }, [searchedRepos]);
 
+  // Apply status filter.
   const filteredRepos = useMemo(() => {
     if (statusFilter === "ALL") return searchedRepos;
+
     return searchedRepos.filter(
       (repo) => getBucket(repo.indexStatus) === statusFilter
     );
   }, [searchedRepos, statusFilter]);
 
-  const isFiltering = search.trim() !== "" || statusFilter !== "ALL";
+  const isFiltering =
+    search.trim() !== "" || statusFilter !== "ALL";
+
   const showContent = !isLoading && !isError;
 
   function clearFilters() {
     setSearch("");
     setStatusFilter("ALL");
+  }
+
+  // Start indexing and remember the selected repository.
+  function handleStartIndexing(id: string) {
+    setActiveIndexRepoId(id);
+    indexMutation.mutate(id);
   }
 
   return (
@@ -148,12 +218,14 @@ export function RepoDashboard() {
               <h2 className="text-2xl font-semibold tracking-tight">
                 Repositories
               </h2>
+
               {showContent && (
                 <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">
                   {repos.length}
                 </span>
               )}
             </div>
+
             <p className="text-sm text-muted-foreground">
               {isFiltering
                 ? `Showing ${filteredRepos.length} of ${repos.length} repositories`
@@ -168,7 +240,10 @@ export function RepoDashboard() {
             disabled={isLoading || isFetching}
           >
             <RefreshCw
-              className={cn("mr-2 h-3.5 w-3.5", isFetching && "animate-spin")}
+              className={cn(
+                "mr-2 h-3.5 w-3.5",
+                isFetching && "animate-spin"
+              )}
             />
             Refresh list
           </Button>
@@ -183,6 +258,7 @@ export function RepoDashboard() {
           >
             {FILTERS.map((filter) => {
               const isActive = statusFilter === filter.value;
+
               return (
                 <button
                   key={filter.value}
@@ -199,14 +275,21 @@ export function RepoDashboard() {
                 >
                   {filter.dot && (
                     <span
-                      className={cn("h-1.5 w-1.5 rounded-full", filter.dot)}
+                      className={cn(
+                        "h-1.5 w-1.5 rounded-full",
+                        filter.dot
+                      )}
                     />
                   )}
+
                   {filter.label}
+
                   <span
                     className={cn(
                       "text-xs tabular-nums",
-                      isActive ? "text-foreground/70" : "text-muted-foreground/70"
+                      isActive
+                        ? "text-foreground/70"
+                        : "text-muted-foreground/70"
                     )}
                   >
                     {counts[filter.value]}
@@ -230,11 +313,16 @@ export function RepoDashboard() {
         {isError && (
           <Alert variant="destructive" className="rounded-xl">
             <AlertCircle className="h-4 w-4" />
-            <AlertTitle>Could not load repositories</AlertTitle>
+
+            <AlertTitle>
+              Could not load repositories
+            </AlertTitle>
+
             <AlertDescription className="flex flex-col items-start gap-3">
               {error instanceof Error
                 ? error.message
                 : "An unexpected error occurred."}
+
               <Button
                 variant="outline"
                 size="sm"
@@ -267,6 +355,7 @@ export function RepoDashboard() {
                 ? "No repositories match your filters"
                 : "No repositories yet"}
             </h3>
+
             <p className="relative mt-1.5 max-w-md text-sm leading-relaxed text-muted-foreground">
               {isFiltering
                 ? "Try another name, owner, description or language, or switch the status filter."
@@ -306,9 +395,10 @@ export function RepoDashboard() {
               <RepoCard
                 key={repo.id}
                 repo={repo}
-                onStartIndexing={(id) => indexMutation.mutate(id)}
+                onStartIndexing={handleStartIndexing}
                 isStarting={
-                  indexMutation.isPending && indexMutation.variables === repo.id
+                  indexMutation.isPending &&
+                  indexMutation.variables === repo.id
                 }
               />
             ))}

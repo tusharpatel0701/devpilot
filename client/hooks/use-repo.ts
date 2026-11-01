@@ -15,7 +15,8 @@ const INDEXING_POLL_MS = 2000;
 // Check whether any repository is currently indexing
 function hasIndexingRepos(repos: Repository[] | undefined) {
     return repos?.some(
-        (repo) => repo.indexStatus === "INDEXING"
+        (repo) => repo.indexStatus === "INDEXING" ||
+            repo.indexStatus === "PENDING"
     ) ?? false;
 }
 
@@ -88,10 +89,13 @@ export function useIndexStatus(
 
         enabled: Boolean(repoId) && enabled,
 
-        refetchInterval: (query) =>
-            query.state.data?.indexStatus === "INDEXING"
+        refetchInterval: (query) => {
+            const status = query.state.data?.indexStatus;
+
+            return status === "INDEXING" || status === "PENDING"
                 ? 1500
-                : false,
+                : false;
+        },
     });
 }
 

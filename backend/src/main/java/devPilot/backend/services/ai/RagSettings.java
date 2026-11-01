@@ -7,6 +7,7 @@ public final class RagSettings {
     public static final long STREAM_TIMEOUT_MS = 180_000L;
 
     public static final String METADATA_REPO_ID = "repoId";
+    static Long STREAM_TIMEOUT;
 
     private RagSettings(){}
 }

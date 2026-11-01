@@ -8,7 +8,7 @@ type OverviewDashboardProps = {
 
 export function OverviewDashboard({ repos }: OverviewDashboardProps) {
   const total = repos.length;
-  const indexed = repos.filter((repo) => repo.indexStatus === "COMPLETED").length;
+  const indexed = repos.filter((repo) => repo.indexStatus === "READY").length;
   const indexing = repos.filter((repo) => repo.indexStatus === "INDEXING").length;
   const languages = new Set(repos.map((repo) => repo.language).filter(Boolean)).size;
 

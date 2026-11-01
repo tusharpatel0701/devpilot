@@ -32,9 +32,32 @@ export type IndexStatusResponse = {
     repsoitoryId: string;
     indexStatus: IndexStatus;
     filesTotal: number;
+    filesProcessed: number;
     chunkCount: number;
     indexedAt: string | null;
     errorMessage: string | null;
+};
+
+export type citation = {
+    filePath: string;
+    startLine: number | null;
+    endLine: number | null;
+    language: string | null;
+}
+
+export type ChatSession = {
+    id: string;
+    repositoryId: string;
+    title: string;
+    createdAt: string;
+};
+
+export type ChatMessage = {
+    id: string;
+    role: "USER" | "ASSISTANT";
+    content: string;
+    citations: citation[];
+    createdAt: string;
 };
 
 export class ApiError extends Error {
@@ -104,4 +127,18 @@ export const api = {
 
     indexStatus: (id: string) =>
         apiFetch<IndexStatusResponse>(`/api/repos/${id}/status`),
+
+    createSession: (repositoryId: string, title?: string) =>
+  apiFetch<ChatSession>("/api/chat/sessions", {
+    method: "POST",
+    body: JSON.stringify({ repositoryId, title }),
+  }),
+
+listSessions: (repositoryId: string) =>
+  apiFetch<ChatSession[]>(
+    `/api/chat/sessions?repositoryId=${encodeURIComponent(repositoryId)}`
+  ),
+
+getMessages: (sessionId: string) =>
+  apiFetch<ChatMessage[]>(`/api/chat/sessions/${sessionId}`),
 };
