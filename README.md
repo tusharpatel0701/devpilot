@@ -150,7 +150,7 @@ The indexing process is designed to return an immediate response to the frontend
 
 ### Indexing Architecture
 
-![DevPilot Indexing Flow](DevPilot Indexing Flow Infographic.png)
+![DevPilot Indexing Flow](https://github.com/tusharpatel0701/devpilot/blob/main/DevPilot%20Indexing%20Flow%20Infographic.png)
 
 ### How the Indexing Pipeline Works
 
