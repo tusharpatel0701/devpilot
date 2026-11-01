@@ -142,6 +142,129 @@ flowchart TD
 | Version Control | Git, GitHub |
 
 ---
+## Repository Indexing Workflow
+
+DevPilot implements an asynchronous repository indexing pipeline that transforms GitHub source code into searchable vector embeddings.
+
+The indexing process is designed to return an immediate response to the frontend while the actual repository processing continues in the background.
+
+### Indexing Architecture
+
+![DevPilot Indexing Flow](docs/images/devpilot-indexing-flow.png)
+
+### How the Indexing Pipeline Works
+
+The indexing workflow is divided into multiple phases:
+
+**1. Indexing Trigger — API Layer**
+
+- The user clicks the Index button from the dashboard.
+- The frontend sends a `POST /api/repos/{id}/index` request.
+- `RepoController` receives the request and invokes the indexing service.
+
+**2. Phase A — Synchronous Initialization**
+
+The `startIndexing(repoId, userId)` method:
+
+- Validates repository ownership.
+- Checks whether the repository is already being indexed.
+- Changes the indexing status to `INDEXING`.
+- Resets indexing counters.
+- Persists the initial state in PostgreSQL.
+- Returns the response immediately to the frontend.
+
+**3. Phase B — Asynchronous Processing**
+
+The indexing operation runs in the background using Spring's `@Async` execution mechanism.
+
+The background process:
+
+- Decrypts the stored GitHub access token.
+- Deletes previously stored vectors for the repository.
+- Fetches the repository file tree using the GitHub API.
+- Identifies eligible files using file filtering rules.
+- Updates indexing progress.
+
+**4. File Filtering and Chunking**
+
+Repository files are filtered to exclude unnecessary content, such as:
+
+- `node_modules`
+- Lock files
+- Binary files
+- Large or unsupported files
+
+Eligible source files are fetched and divided into smaller chunks using the `CodeChunker`.
+
+**5. Embedding Generation and Vector Storage**
+
+- Code chunks are collected into batches.
+- Ollama generates embeddings using `nomic-embed-text`.
+- Generated vectors are stored in PostgreSQL using PGVector.
+- Progress counters are periodically updated.
+- GitHub API requests are rate-limited to avoid excessive requests.
+
+**6. Completion and Error Handling**
+
+Once processing finishes:
+
+- Any remaining embedding batch is flushed.
+- The repository status changes to `READY`.
+- The indexing timestamp is updated.
+
+If a fatal error occurs, the repository status changes to `FAILED`, and the error message is recorded.
+
+Individual file-fetch errors can be logged and skipped so that processing can continue.
+
+**7. Frontend Progress Polling**
+
+The frontend periodically requests:
+
+```http
+GET /api/repos/{id}/status
+```
+
+It displays the latest indexing information, including:
+
+- Files discovered.
+- Files processed.
+- Number of generated chunks.
+- Current indexing status.
+
+When indexing reaches `READY`, the repository's chat functionality becomes available.
+
+### Indexing Lifecycle
+
+```text
+PENDING
+   |
+   v
+INDEXING
+   |
+   +-----------> FAILED
+   |
+   v
+READY
+```
+
+### Key Engineering Concepts
+
+| Concept | Implementation |
+|---|---|
+| Background processing | Spring `@Async` |
+| Repository access | GitHub API |
+| File processing | Custom file filtering |
+| Code segmentation | CodeChunker |
+| Embedding generation | Ollama |
+| Vector storage | PostgreSQL + PGVector |
+| Progress tracking | PostgreSQL status updates |
+| Frontend updates | Periodic REST API polling |
+| Error handling | Failed status and error recording |
+
+**Design principle:** Separate synchronous request initialization from asynchronous repository processing to keep the API responsive while large repositories are indexed.
+
+
+---
 
 ## How RAG Works in DevPilot
 
