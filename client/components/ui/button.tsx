@@ -1,3 +1,4 @@
+
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
@@ -7,7 +8,6 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // Solid Apple blue, flat, no shadow or gradient.
         default: "bg-[#0071e3] text-white hover:bg-[#0077ed]",
         destructive: "bg-destructive text-white hover:bg-destructive/90",
         outline:
@@ -21,6 +21,8 @@ const buttonVariants = cva(
         sm: "h-8 gap-1.5 px-3",
         lg: "h-11 px-6 text-base",
         icon: "size-9",
+        "icon-sm": "size-8",
+        "icon-xs": "size-6",
       },
     },
     defaultVariants: {
