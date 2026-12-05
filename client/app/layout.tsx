@@ -1,27 +1,28 @@
-
-import type { Metadata } from "next";
-import { Roboto, Poppins } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import QueryProvider from "@/components/providers/query-provider";
 
-const roboto = Roboto({
+// One clean family for everything, the closest free match to Apple's SF Pro.
+const inter = Inter({
     subsets: ["latin"],
-    variable: "--font-roboto",
-    weight: ["300", "400", "500", "700"],
-});
-
-const poppins = Poppins({
-    subsets: ["latin"],
-    variable: "--font-poppins",
-    weight: ["400", "500", "600", "700"],
+    variable: "--font-inter",
+    display: "swap",
 });
 
 export const metadata: Metadata = {
     title: "DevPilot",
-    description: "Your AI-powered developer workspace.",
+    description: "Ask your repository anything. Connect GitHub, index a project and chat with your code.",
+};
+
+export const viewport: Viewport = {
+    themeColor: [
+        { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+        { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    ],
 };
 
 export default function RootLayout({
@@ -30,15 +31,10 @@ export default function RootLayout({
     return (
         <html
             lang="en"
-            className={cn(
-                "h-full",
-                "antialiased",
-                roboto.variable,
-                poppins.variable
-            )}
+            className={cn("h-full scroll-smooth antialiased", inter.variable)}
             suppressHydrationWarning
         >
-            <body className="flex min-h-full flex-col font-sans">
+            <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
                 <QueryProvider>
                     <ThemeProvider
                         attribute="class"

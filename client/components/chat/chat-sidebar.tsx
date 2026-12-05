@@ -1,7 +1,10 @@
 "use client";
 
-import { Plus, MessageSquare, Clock3, Loader2 } from "lucide-react";
+import { Plus, Loader2 } from "lucide-react";
+
 import type { ChatSession, Repository } from "@/lib/api";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 interface ChatSidebarProps {
   repo?: Repository;
@@ -23,24 +26,16 @@ export default function ChatSidebar({
   onSelectSession,
 }: ChatSidebarProps) {
   return (
-    <aside className="flex h-full w-full flex-col border-r border-border bg-card">
-      <div className="border-b border-border p-5">
-        <div className="flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground font-bold">
-            D
-          </div>
-          <div>
-            <h2 className="font-semibold">DevPilot</h2>
-            <p className="text-xs text-muted-foreground">
-              AI Code Assistant
-            </p>
-          </div>
-        </div>
+    <aside className="flex h-full w-full flex-col border-r border-border bg-muted/30">
+      <div className="p-4">
+        <h2 className="font-heading text-base font-semibold tracking-tight">
+          DevPilot
+        </h2>
 
-        <button
+        <Button
           onClick={onNewChat}
           disabled={creating || !repo || repo.indexStatus !== "READY"}
-          className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-4 w-full"
         >
           {creating ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -48,35 +43,21 @@ export default function ChatSidebar({
             <Plus className="h-4 w-4" />
           )}
           New chat
-        </button>
+        </Button>
       </div>
 
-      <div className="border-b border-border p-4">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Connected repository
+      <div className="border-y border-border px-4 py-3">
+        <p className="text-xs text-muted-foreground">Repository</p>
+        <p className="mt-1 truncate text-sm font-medium">
+          {repo?.fullName ?? "Loading repository..."}
         </p>
-
-        <div className="rounded-lg border border-border bg-background p-3">
-          <p className="truncate text-sm font-medium">
-            {repo?.fullName ?? "Loading repository..."}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {repo?.language ?? "Unknown language"} ·{" "}
-            {repo?.defaultBranch ?? "main"}
-          </p>
-          <p className="mt-2 break-all font-mono text-[10px] text-muted-foreground">
-            {repo?.id}
-          </p>
-        </div>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          {repo?.language ?? "Unknown language"} · {repo?.defaultBranch ?? "main"}
+        </p>
       </div>
 
       <div className="flex-1 overflow-y-auto p-3">
-        <div className="mb-3 flex items-center gap-2 px-2">
-          <Clock3 className="h-3.5 w-3.5 text-muted-foreground" />
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Recent chats
-          </p>
-        </div>
+        <p className="mb-2 px-2 text-xs text-muted-foreground">Recent chats</p>
 
         {loading ? (
           <div className="flex justify-center py-8">
@@ -87,36 +68,29 @@ export default function ChatSidebar({
             No conversations yet. Start a new chat.
           </p>
         ) : (
-          <div className="space-y-1">
+          <div className="space-y-0.5">
             {sessions.map((session) => (
               <button
                 key={session.id}
                 onClick={() => onSelectSession(session.id)}
-                className={`flex w-full items-start gap-3 rounded-lg px-3 py-3 text-left transition ${
+                className={cn(
+                  "block w-full rounded-lg px-3 py-2 text-left transition-colors",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
                   activeSessionId === session.id
-                    ? "bg-accent text-accent-foreground"
-                    : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
-                }`}
+                    ? "bg-muted text-foreground"
+                    : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                )}
               >
-                <MessageSquare className="mt-0.5 h-4 w-4 shrink-0" />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">
-                    {session.title}
-                  </span>
-                  <span className="mt-1 block text-[11px] opacity-70">
-                    {new Date(session.createdAt).toLocaleDateString()}
-                  </span>
+                <span className="block truncate text-sm font-medium">
+                  {session.title}
+                </span>
+                <span className="mt-0.5 block text-[11px] opacity-70">
+                  {new Date(session.createdAt).toLocaleDateString()}
                 </span>
               </button>
             ))}
           </div>
         )}
-      </div>
-
-      <div className="border-t border-border p-4">
-        <p className="text-xs text-muted-foreground">
-          Powered by DevPilot RAG
-        </p>
       </div>
     </aside>
   );

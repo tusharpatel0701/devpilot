@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef } from "react";
@@ -14,12 +13,11 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { Progress } from "@/components/ui/progress";
 
 import {
   getRepoProgress,
   useStartIndexing,
-} from "../../hooks/use-repo";
+} from "@/hooks/use-repo";
 
 import type {
   IndexStatusResponse,
@@ -67,14 +65,14 @@ export function IndexingState({
 
   if (indexStatus === "READY") {
     return (
-      <Empty className="h-full border-0">
+      <Empty className="h-full min-h-[70vh] border-0">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <Loader2 className="animate-spin" />
           </EmptyMedia>
           <EmptyTitle>Indexing completed</EmptyTitle>
           <EmptyDescription>
-            Redirecting you to DevPilot Chat...
+            Opening DevPilot Chat...
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -83,7 +81,7 @@ export function IndexingState({
 
   if (indexStatus === "FAILED") {
     return (
-      <Empty className="h-full border-0">
+      <Empty className="h-full min-h-[70vh] border-0">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <AlertCircle className="text-destructive" />
@@ -102,9 +100,9 @@ export function IndexingState({
           disabled={indexMutation.isPending}
         >
           {indexMutation.isPending ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            <RotateCcw className="mr-2 h-4 w-4" />
+            <RotateCcw className="h-4 w-4" />
           )}
           Retry indexing
         </Button>
@@ -113,7 +111,7 @@ export function IndexingState({
   }
 
   return (
-    <Empty className="h-full border-0">
+    <Empty className="h-full min-h-[70vh] border-0">
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <Loader2 className="animate-spin" />
@@ -123,15 +121,20 @@ export function IndexingState({
 
         <EmptyDescription>
           {filesTotal > 0
-            ? `${filesProcessed} of ${filesTotal} files · ${chunkCount} chunks embedded`
+            ? `${filesProcessed} of ${filesTotal} files, ${chunkCount} chunks embedded`
             : "Fetching repository files and preparing embeddings..."}
         </EmptyDescription>
       </EmptyHeader>
 
-      <div className="w-full max-w-sm space-y-2">
-        <Progress
-          value={Math.max(progress, filesTotal ? progress : 12)}
-        />
+      <div className="w-full max-w-sm space-y-3">
+        <div className="h-1 overflow-hidden rounded-full bg-muted">
+          <div
+            className="h-full rounded-full bg-foreground transition-all duration-500"
+            style={{
+              width: `${Math.max(progress, filesTotal ? progress : 12)}%`,
+            }}
+          />
+        </div>
 
         <p className="text-center text-xs text-muted-foreground">
           Chat will open automatically when indexing finishes.

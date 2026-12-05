@@ -36,14 +36,14 @@ function Panel({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-border/60 bg-card">
-      <div className="border-b border-border/60 px-6 py-5">
-        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+    <section className="rounded-xl border border-border">
+      <div className="border-b border-border px-6 py-5">
+        <h2 className="text-base font-semibold tracking-tight">{title}</h2>
         {description && (
           <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
         )}
       </div>
-      <div className="divide-y divide-border/60 px-6">{children}</div>
+      <div className="divide-y divide-border px-6">{children}</div>
     </section>
   );
 }
@@ -81,11 +81,12 @@ export function SettingsPage() {
   const refreshMutation = useRefreshRepos();
   const indexMutation = useStartIndexing();
 
+  // Everything that is not already indexed or being indexed (includes failed).
   const notIndexed = useMemo(
     () =>
       repos.filter(
         (repo) =>
-          repo.indexStatus !== "COMPLETED" && repo.indexStatus !== "INDEXING",
+          repo.indexStatus !== "READY" && repo.indexStatus !== "INDEXING",
       ),
     [repos],
   );
@@ -96,7 +97,7 @@ export function SettingsPage() {
     user?.avatarUrl || (login ? `https://github.com/${login}.png` : undefined);
 
   return (
-    <main className="space-y-8">
+    <main className="space-y-10">
       <DashboardHeader
         title="Settings"
         description="Manage your account, appearance and GitHub connection."
@@ -109,14 +110,14 @@ export function SettingsPage() {
           description="Your details come from GitHub, so they are read-only here."
         >
           <div className="flex items-center gap-4 py-5">
-            <Avatar className="size-16">
+            <Avatar className="size-14">
               <AvatarImage src={avatarSrc} alt={displayName} />
               <AvatarFallback className="text-lg">
                 {displayName.charAt(0).toUpperCase()}
               </AvatarFallback>
             </Avatar>
             <div className="min-w-0">
-              <p className="truncate text-lg font-semibold">{displayName}</p>
+              <p className="truncate text-base font-semibold">{displayName}</p>
               {login && (
                 <p className="truncate text-sm text-muted-foreground">
                   @{login}
@@ -151,7 +152,7 @@ export function SettingsPage() {
             <div
               role="group"
               aria-label="Theme"
-              className="flex gap-1 rounded-xl border border-border/60 bg-muted/40 p-1"
+              className="flex gap-1 rounded-lg bg-muted p-1"
             >
               {THEMES.map(({ value, label, icon: Icon }) => {
                 const isActive = mounted && theme === value;
@@ -162,10 +163,10 @@ export function SettingsPage() {
                     aria-pressed={isActive}
                     onClick={() => setTheme(value)}
                     className={cn(
-                      "inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
+                      "inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm transition-colors",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       isActive
-                        ? "bg-background text-foreground shadow-sm ring-1 ring-border/60"
+                        ? "bg-background font-medium text-foreground shadow-sm"
                         : "text-muted-foreground hover:text-foreground",
                     )}
                   >

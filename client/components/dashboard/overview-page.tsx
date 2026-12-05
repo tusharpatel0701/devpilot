@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useMemo, type ReactNode } from "react";
@@ -6,7 +5,7 @@ import Link from "next/link";
 import {
   AlertCircle,
   ArrowRight,
-  CheckCircle2,
+  Check,
   Play,
   RefreshCw,
 } from "lucide-react";
@@ -24,11 +23,12 @@ const REPOS_HREF = "/dashboard";
 
 type Bucket = "READY" | "INDEXING" | "FAILED" | "PENDING";
 
+// Neutral by default. Red is used only for failures.
 const SEGMENTS: { key: Bucket; label: string; bar: string }[] = [
-  { key: "READY", label: "Indexed", bar: "bg-emerald-500" },
-  { key: "INDEXING", label: "Indexing", bar: "bg-indigo-500" },
+  { key: "READY", label: "Indexed", bar: "bg-foreground" },
+  { key: "INDEXING", label: "Indexing", bar: "bg-foreground/50" },
   { key: "FAILED", label: "Failed", bar: "bg-red-500" },
-  { key: "PENDING", label: "Not indexed", bar: "bg-muted-foreground/40" },
+  { key: "PENDING", label: "Not indexed", bar: "bg-muted-foreground/25" },
 ];
 
 function getBucket(status: string): Bucket {
@@ -58,14 +58,11 @@ function Panel({
 }) {
   return (
     <section
-      className={cn(
-        "rounded-2xl border border-border/60 bg-card p-6",
-        className
-      )}
+      className={cn("rounded-xl border border-border p-6", className)}
     >
       <div className="mb-5 flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold tracking-tight">
+          <h2 className="text-base font-semibold tracking-tight">
             {title}
           </h2>
 
@@ -150,7 +147,7 @@ export function OverviewPage() {
   const maxLang = stats.languages[0]?.[1] ?? 1;
 
   return (
-    <main className="space-y-8">
+    <main className="space-y-10">
       <DashboardHeader
         title="Overview"
         description="See how your repositories are doing at a glance."
@@ -161,14 +158,14 @@ export function OverviewPage() {
       {/* Loading */}
       {isLoading && (
         <div className="grid gap-5 lg:grid-cols-3">
-          <Skeleton className="h-64 rounded-2xl lg:col-span-2" />
-          <Skeleton className="h-64 rounded-2xl" />
+          <Skeleton className="h-64 rounded-xl lg:col-span-2" />
+          <Skeleton className="h-64 rounded-xl" />
         </div>
       )}
 
       {/* Error */}
       {isError && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-destructive/40 bg-destructive/5 p-5 text-sm">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-destructive/40 p-5 text-sm">
           <span className="flex items-center gap-2 text-destructive">
             <AlertCircle className="h-4 w-4" />
             Could not load your repositories.
@@ -186,17 +183,17 @@ export function OverviewPage() {
 
       {/* Empty state */}
       {!isLoading && !isError && total === 0 && (
-        <div className="rounded-2xl border border-dashed border-border px-6 py-16 text-center">
-          <h2 className="text-lg font-semibold">
+        <div className="py-24 text-center">
+          <h2 className="font-heading text-xl font-semibold tracking-tight">
             No repositories yet
           </h2>
 
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
             Sync your GitHub account to bring your repositories into DevPilot.
           </p>
 
           <Button
-            className="mt-5"
+            className="mt-6"
             onClick={() => refreshMutation.mutate()}
             disabled={refreshMutation.isPending}
           >
@@ -218,7 +215,6 @@ export function OverviewPage() {
 
           <div className="grid gap-5 lg:grid-cols-3">
             <div className="space-y-5 lg:col-span-2">
-
               {/* Indexing Progress */}
               <Panel
                 title="Indexing progress"
@@ -241,7 +237,7 @@ export function OverviewPage() {
                 </div>
 
                 {/* Progress bar */}
-                <div className="mt-5 flex h-2.5 overflow-hidden rounded-full bg-muted">
+                <div className="mt-5 flex h-2 overflow-hidden rounded-full bg-muted">
                   {SEGMENTS.map((segment) => (
                     <div
                       key={segment.key}
@@ -282,7 +278,7 @@ export function OverviewPage() {
                 </div>
 
                 {/* File statistics */}
-                <div className="mt-6 grid grid-cols-2 gap-3 border-t border-border/60 pt-5 sm:grid-cols-3">
+                <div className="mt-6 grid grid-cols-2 gap-4 border-t border-border pt-5 sm:grid-cols-3">
                   {[
                     ["Files processed", stats.files.toLocaleString()],
                     ["Files found", stats.filesTotal.toLocaleString()],
@@ -307,23 +303,23 @@ export function OverviewPage() {
                 description="Repositories where indexing failed."
               >
                 {stats.failed.length === 0 ? (
-                  <div className="flex items-center gap-3 rounded-xl bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-400">
-                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Check className="h-4 w-4 shrink-0" />
                     Nothing failed. All good.
-                  </div>
+                  </p>
                 ) : (
-                  <ul className="space-y-2">
+                  <ul className="divide-y divide-border">
                     {stats.failed.slice(0, 3).map((repo) => (
                       <li
                         key={repo.id}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-3"
+                        className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
                       >
                         <div className="min-w-0">
                           <p className="truncate text-sm font-medium">
                             {repo.name}
                           </p>
 
-                          <p className="truncate text-xs text-muted-foreground">
+                          <p className="truncate text-xs text-red-500">
                             {repo.errorMessage || "Indexing failed."}
                           </p>
                         </div>
@@ -348,7 +344,6 @@ export function OverviewPage() {
             </div>
 
             <div className="space-y-5">
-
               {/* Languages */}
               <Panel
                 title="Languages"
@@ -356,30 +351,24 @@ export function OverviewPage() {
               >
                 <ul className="space-y-4">
                   {stats.languages.map(([name, count]) => (
-                    <li
-                      key={name}
-                      className="flex items-center gap-3"
-                    >
+                    <li key={name} className="flex items-center gap-3">
                       <LanguageIcon
                         language={name}
-                        variant="tile"
-                        className="size-9 shrink-0"
+                        className="size-4 shrink-0"
                       />
 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between text-sm">
-                          <span className="truncate font-medium">
-                            {name}
-                          </span>
+                          <span className="truncate">{name}</span>
 
                           <span className="tabular-nums text-muted-foreground">
                             {count}
                           </span>
                         </div>
 
-                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
+                        <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-muted">
                           <div
-                            className="h-full rounded-full bg-primary/70"
+                            className="h-full rounded-full bg-foreground/70"
                             style={{
                               width: `${(count / maxLang) * 100}%`,
                             }}
@@ -411,11 +400,11 @@ export function OverviewPage() {
                     Every repository has been indexed.
                   </p>
                 ) : (
-                  <ul className="space-y-2">
+                  <ul className="divide-y divide-border">
                     {stats.pending.slice(0, 5).map((repo) => (
                       <li
                         key={repo.id}
-                        className="flex items-center justify-between gap-3"
+                        className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
                       >
                         <div className="min-w-0">
                           <p className="truncate text-sm font-medium">

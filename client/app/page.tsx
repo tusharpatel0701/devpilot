@@ -1,23 +1,10 @@
 import Link from "next/link";
-import {
-    ArrowRight,
-    Check,
-    FileCode2,
-    Folder,
-    GitBranch,
-    GitCommitHorizontal,
-    Lock,
-    MessageSquare,
-    Sparkles,
-    Star,
-} from "lucide-react";
+import { Check, FileCode2, Folder, Lock, Star } from "lucide-react";
 
 import { ModeToggle } from "@/components/ui/mode-toggle";
 import { DevPilotIcon } from "@/components/icons/devpilot-icon";
 
-/* ------------------------------------------------------------------ */
 /* Data                                                                */
-/* ------------------------------------------------------------------ */
 
 const sources = [
     "auth/SecurityConfig.java:42",
@@ -41,32 +28,23 @@ const steps = [
 ];
 
 const repos = [
-    { name: "payments-api", lang: "Java", dot: "bg-orange-500", stars: 42, status: "Indexed", ready: true, isPrivate: true },
-    { name: "web-dashboard", lang: "TypeScript", dot: "bg-blue-500", stars: 18, status: "Indexed", ready: true, isPrivate: false },
-    { name: "ml-experiments", lang: "Python", dot: "bg-yellow-400", stars: 7, status: "Not indexed", ready: false, isPrivate: true },
-    { name: "portfolio", lang: "Vue", dot: "bg-emerald-500", stars: 3, status: "Not indexed", ready: false, isPrivate: false },
+    { name: "payments-api", lang: "Java", stars: 42, status: "Indexed", ready: true, isPrivate: true },
+    { name: "web-dashboard", lang: "TypeScript", stars: 18, status: "Indexed", ready: true, isPrivate: false },
+    { name: "ml-experiments", lang: "Python", stars: 7, status: "Not indexed", ready: false, isPrivate: true },
+    { name: "portfolio", lang: "Vue", stars: 3, status: "Not indexed", ready: false, isPrivate: false },
 ];
 
-/* ------------------------------------------------------------------ */
-/* Styles                                                              */
-/* ------------------------------------------------------------------ */
+
 
 const css = `
-@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes caret{50%{opacity:0}}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-.rise{opacity:0;animation:rise .6s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:var(--d,0s)}
-.caret{animation:caret 1s steps(1) infinite}
-.bob{animation:bob 6s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.rise{opacity:1;animation:none}.caret,.bob{animation:none}}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.fade{animation:fade .9s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){.fade{animation:none}}
 `;
 
-const gridTexture =
-    "[background-image:linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] [background-size:56px_56px]";
+const blue = "bg-[#0071e3] text-white hover:bg-[#0077ed]";
 
-/* ------------------------------------------------------------------ */
-/* Small pieces                                                        */
-/* ------------------------------------------------------------------ */
+
 
 async function CopyrightYear() {
     "use cache";
@@ -81,101 +59,52 @@ function GithubMark({ className }: { className?: string }) {
     );
 }
 
-/** GitHub-style contribution graph. Deterministic so server and client render the same. */
-function ContributionGraph({
-    tone = "green",
-    cols = 22,
+function Panel({
+    title,
+    text,
+    children,
+    className = "",
 }: {
-    tone?: "green" | "light";
-    cols?: number;
+    title: string;
+    text: string;
+    children: React.ReactNode;
+    className?: string;
 }) {
-    const levels =
-        tone === "light"
-            ? ["bg-white/5", "bg-white/10", "bg-white/20", "bg-white/35", "bg-white/55"]
-            : [
-                  "bg-muted",
-                  "bg-emerald-500/25",
-                  "bg-emerald-500/45",
-                  "bg-emerald-500/70",
-                  "bg-emerald-500",
-              ];
-    const rows = 7;
-
     return (
-        <div
-            aria-hidden
-            className="grid grid-flow-col gap-[3px]"
-            style={{ gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}
-        >
-            {Array.from({ length: cols * rows }).map((_, i) => {
-                const col = Math.floor(i / rows);
-                const row = i % rows;
-                const wave = (col * 7 + row * 13 + ((col * row) % 5)) % 5;
-                const level = col < 2 ? wave % 2 : wave;
-                return (
-                    <span
-                        key={i}
-                        className={`aspect-square w-full rounded-[3px] ${levels[level]}`}
-                    />
-                );
-            })}
+        <div className={`flex flex-col rounded-[28px] bg-muted/60 p-8 sm:p-10 ${className}`}>
+            <h3 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h3>
+            <p className="mt-3 max-w-sm text-base leading-7 text-muted-foreground">{text}</p>
+            <div className="mt-8 flex-1">{children}</div>
         </div>
     );
 }
 
-function GithubButton({ className = "", label = "Continue with GitHub" }: { className?: string; label?: string }) {
-    return (
-        <Link
-            href="/login"
-            className={`group inline-flex items-center justify-center gap-2.5 rounded-xl px-6 py-3.5 text-sm font-semibold transition hover:-translate-y-0.5 ${className}`}
-        >
-            <GithubMark className="size-[18px]" />
-            {label}
-            <ArrowRight size={16} className="transition group-hover:translate-x-1" />
-        </Link>
-    );
-}
-
-/* ------------------------------------------------------------------ */
-/* Page                                                                */
-/* ------------------------------------------------------------------ */
 
 export default function Home() {
     return (
-        <main className="min-h-screen overflow-hidden bg-background text-foreground">
+        <main className="min-h-screen bg-background text-foreground antialiased">
             <style>{css}</style>
 
             {/* Navbar */}
-            <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl">
-                <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
-                    <Link href="/" className="flex items-center gap-2.5">
-                        <DevPilotIcon className="size-9" />
-                        <span className="font-heading text-xl font-bold tracking-tight">DevPilot</span>
+            <header className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
+                <div className="mx-auto flex h-12 max-w-5xl items-center justify-between px-5">
+                    <Link href="/" className="flex items-center gap-2">
+                        <DevPilotIcon className="size-6" />
+                        <span className="font-heading text-sm font-semibold">DevPilot</span>
                     </Link>
 
-                    <nav className="hidden items-center gap-8 md:flex">
-                        {[
-                            ["Features", "#features"],
-                            ["How it works", "#how-it-works"],
-                            ["GitHub", "#github"],
-                        ].map(([label, href]) => (
-                            <Link
-                                key={href}
-                                href={href}
-                                className="text-sm text-muted-foreground transition hover:text-foreground"
-                            >
-                                {label}
-                            </Link>
-                        ))}
+                    <nav className="hidden items-center gap-8 text-xs text-muted-foreground md:flex">
+                        <Link href="#features" className="transition hover:text-foreground">Features</Link>
+                        <Link href="#how-it-works" className="transition hover:text-foreground">How it works</Link>
+                        <Link href="#github" className="transition hover:text-foreground">GitHub</Link>
                     </nav>
 
                     <div className="flex items-center gap-3">
                         <ModeToggle />
                         <Link
                             href="/login"
-                            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/20 transition hover:opacity-90"
+                            className={`rounded-full px-4 py-1.5 text-xs font-medium transition ${blue}`}
                         >
-                            <GithubMark className="size-4" />
                             Sign in
                         </Link>
                     </div>
@@ -183,261 +112,169 @@ export default function Home() {
             </header>
 
             {/* Hero */}
-            <section className="relative px-5 pb-20 pt-16 sm:px-8 sm:pt-24">
-                <div
-                    aria-hidden
-                    className={`pointer-events-none absolute inset-0 -z-10 opacity-40 [mask-image:radial-gradient(ellipse_at_top,black,transparent_65%)] ${gridTexture}`}
-                />
-                <div
-                    aria-hidden
-                    className="pointer-events-none absolute left-1/2 top-0 -z-10 h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-gradient-to-b from-blue-500/25 via-indigo-500/10 to-transparent blur-[110px]"
-                />
-
-                <div className="mx-auto max-w-3xl text-center">
-                    <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-card/70 py-1.5 pl-3 pr-4 text-xs font-medium text-muted-foreground shadow-sm">
-                        <GithubMark className="size-3.5 text-foreground" />
-                        Made for GitHub repositories
-                    </div>
-
-                    <h1 className="font-heading text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
+            <section className="px-5 pb-24 pt-20 text-center sm:pt-32">
+                <div className="fade mx-auto max-w-4xl">
+                    <h1 className="font-heading text-5xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-7xl lg:text-8xl">
                         Ask your repository anything.
                     </h1>
-
-                    <p className="mx-auto mt-6 max-w-xl text-base leading-8 text-muted-foreground sm:text-lg">
+                    <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-muted-foreground sm:text-xl">
                         Connect GitHub, index a project and chat with your code. Every answer
-                        points to the files it came from.
+                        shows the files it came from.
                     </p>
 
-                    <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                        <GithubButton className="bg-primary text-primary-foreground shadow-xl shadow-primary/25" />
+                    <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6">
                         <Link
-                            href="#features"
-                            className="inline-flex items-center justify-center rounded-xl border border-border bg-card px-6 py-3.5 text-sm font-semibold transition hover:bg-muted"
+                            href="/login"
+                            className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-base font-medium transition ${blue}`}
                         >
-                            See how it works
+                            <GithubMark className="size-[18px]" />
+                            Continue with GitHub
+                        </Link>
+                        <Link href="#features" className="text-base text-[#0071e3] hover:underline">
+                            See how it works &rsaquo;
                         </Link>
                     </div>
                 </div>
 
                 {/* Product preview */}
-                <div className="relative mx-auto mt-16 max-w-4xl">
-                    <div
-                        aria-hidden
-                        className="absolute -inset-3 rounded-[28px] bg-gradient-to-br from-blue-500/25 via-indigo-500/15 to-cyan-400/20 blur-2xl"
-                    />
-
-                    <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-2xl shadow-primary/10">
-                        {/* Title bar */}
-                        <div className="flex h-12 items-center gap-3 border-b border-border bg-muted/30 px-4">
+                <div className="fade mx-auto mt-20 max-w-4xl text-left [animation-delay:.25s]">
+                    <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-[0_30px_80px_-30px_rgba(0,0,0,0.25)]">
+                        <div className="flex h-11 items-center gap-3 border-b border-border px-4">
                             <div className="flex items-center gap-1.5">
-                                <span className="size-2.5 rounded-full bg-red-400" />
-                                <span className="size-2.5 rounded-full bg-yellow-400" />
-                                <span className="size-2.5 rounded-full bg-green-400" />
+                                <span className="size-3 rounded-full bg-[#ff5f57]" />
+                                <span className="size-3 rounded-full bg-[#febc2e]" />
+                                <span className="size-3 rounded-full bg-[#28c840]" />
                             </div>
-                            <div className="mx-auto flex items-center gap-2 rounded-md border border-border bg-background px-3 py-1 font-mono text-xs text-muted-foreground">
-                                <GithubMark className="size-3.5 text-foreground" />
-                                acme/payments-api
-                            </div>
-                            <span className="hidden items-center gap-1.5 rounded-md border border-border bg-background px-2 py-1 font-mono text-[11px] text-muted-foreground sm:inline-flex">
-                                <GitBranch size={12} />
-                                main
-                            </span>
+                            <span className="mx-auto text-xs text-muted-foreground">acme/payments-api</span>
+                            <span className="w-[54px]" aria-hidden />
                         </div>
 
-                        <div className="grid md:grid-cols-[220px_1fr]">
-                            {/* File tree */}
-                            <div className="hidden space-y-1.5 border-r border-border bg-muted/20 p-4 font-mono text-[12px] text-muted-foreground md:block">
-                                <div className="flex items-center gap-2"><Folder size={13} className="text-blue-500" /> src</div>
-                                <div className="flex items-center gap-2 pl-4"><Folder size={13} /> auth</div>
-                                <div className="flex items-center gap-2 rounded-md bg-primary/10 py-1 pl-8 pr-2 text-foreground">
-                                    <FileCode2 size={13} className="text-primary" /> SecurityConfig.java
+                        <div className="grid md:grid-cols-[200px_1fr]">
+                            <div className="hidden space-y-2 border-r border-border bg-muted/40 p-4 text-[13px] text-muted-foreground md:block">
+                                <div className="flex items-center gap-2"><Folder size={14} /> src</div>
+                                <div className="flex items-center gap-2 pl-4"><Folder size={14} /> auth</div>
+                                <div className="flex items-center gap-2 rounded-md bg-foreground/5 py-1 pl-8 pr-2 text-foreground">
+                                    <FileCode2 size={14} /> SecurityConfig.java
                                 </div>
-                                <div className="flex items-center gap-2 pl-8"><FileCode2 size={13} /> OAuthHandler.java</div>
-                                <div className="flex items-center gap-2 pl-4"><Folder size={13} /> repos</div>
-                                <div className="flex items-center gap-2"><Folder size={13} className="text-blue-500" /> app</div>
+                                <div className="flex items-center gap-2 pl-8"><FileCode2 size={14} /> OAuthHandler.java</div>
+                                <div className="flex items-center gap-2 pl-4"><Folder size={14} /> repos</div>
+                                <div className="flex items-center gap-2"><Folder size={14} /> app</div>
                             </div>
 
-                            {/* Chat */}
-                            <div className="space-y-5 p-5 sm:p-7">
-                                <div className="ml-auto w-fit max-w-[88%] rounded-2xl rounded-br-sm bg-primary px-4 py-3 text-sm leading-6 text-primary-foreground">
+                            <div className="space-y-5 p-6 sm:p-8">
+                                <div className="ml-auto w-fit max-w-[85%] rounded-3xl bg-[#0071e3] px-5 py-3 text-sm leading-6 text-white">
                                     How does the authentication flow work?
                                 </div>
 
-                                <div className="rounded-2xl rounded-bl-sm border border-border bg-muted/40 p-4 text-sm leading-7 text-muted-foreground">
-                                    <div className="mb-2 flex items-center gap-2 font-semibold text-foreground">
-                                        <Sparkles size={15} className="text-primary" />
-                                        DevPilot AI
-                                    </div>
-
-                                    <p className="rise [--d:0.4s]">
+                                <div className="max-w-[92%] space-y-3">
+                                    <p className="text-sm leading-7">
                                         Sign-in uses GitHub OAuth. Spring Security sends the user to
                                         GitHub, then your backend creates a session for the workspace.
                                     </p>
-
-                                    <div className="rise mt-3 flex flex-wrap gap-2 [--d:1s]">
+                                    <div className="flex flex-wrap gap-2">
                                         {sources.map((source) => (
                                             <span
                                                 key={source}
-                                                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2 py-1 font-mono text-[11px]"
+                                                className="rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground"
                                             >
-                                                <FileCode2 size={11} className="text-primary" />
                                                 {source}
                                             </span>
                                         ))}
                                     </div>
-
-                                    <span className="rise mt-3 inline-block h-4 w-[3px] rounded-full align-middle [--d:1.5s]">
-                                        <span className="caret block h-full w-full rounded-full bg-primary" />
-                                    </span>
                                 </div>
                             </div>
                         </div>
                     </div>
-
-                    {/* Floating chips */}
-                    <div className="bob absolute -left-4 top-28 hidden items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs font-medium shadow-xl lg:flex">
-                        <span className="size-2 rounded-full bg-emerald-500" />
-                        1,284 files indexed
-                    </div>
-                    <div className="bob absolute -right-4 bottom-16 hidden items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 font-mono text-xs shadow-xl [animation-delay:1.5s] lg:flex">
-                        <GitCommitHorizontal size={14} className="text-muted-foreground" />
-                        a3f9c21
-                        <span className="font-sans text-muted-foreground">on main</span>
-                    </div>
+                    <p className="mt-5 text-center text-xs text-muted-foreground">
+                        An illustrative preview of the DevPilot experience.
+                    </p>
                 </div>
-
-                <p className="mt-6 text-center text-xs text-muted-foreground">
-                    An illustrative preview of the DevPilot experience.
-                </p>
             </section>
 
             {/* Features */}
-            <section id="features" className="border-t border-border/60 bg-muted/20 px-5 py-24 sm:px-8">
-                <div className="mx-auto max-w-6xl">
-                    <div className="mb-12 max-w-2xl">
-                        <h2 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
-                            Understand any codebase faster
-                        </h2>
-                        <p className="mt-4 text-base leading-7 text-muted-foreground">
-                            Repository exploration and AI help, together in one place.
-                        </p>
-                    </div>
+            <section id="features" className="px-5 py-24 sm:py-32">
+                <div className="mx-auto max-w-5xl">
+                    <h2 className="mx-auto max-w-2xl text-center font-heading text-4xl font-semibold tracking-[-0.02em] sm:text-6xl">
+                        Understand any codebase faster.
+                    </h2>
 
-                    <div className="grid gap-5 lg:grid-cols-3">
-                        {/* Chat with code */}
-                        <div className="rounded-3xl border border-border bg-card p-7 lg:col-span-2">
-                            <div className="mb-5 flex size-11 items-center justify-center rounded-xl bg-blue-500/10 text-blue-500">
-                                <MessageSquare size={22} />
-                            </div>
-                            <h3 className="font-heading text-xl font-semibold">Chat with your code</h3>
-                            <p className="mt-2 max-w-md text-sm leading-7 text-muted-foreground">
-                                Ask about implementation, structure or technical decisions and get
-                                answers grounded in your own repository.
-                            </p>
-
-                            <div className="mt-6 overflow-hidden rounded-xl border border-border bg-background/70 font-mono text-[12px] leading-6">
-                                <div className="flex items-center gap-2 border-b border-border px-4 py-2 text-[11px] text-muted-foreground">
-                                    <FileCode2 size={13} /> auth/SecurityConfig.java
+                    <div className="mt-16 grid gap-5 md:grid-cols-2">
+                        <Panel
+                            title="Chat with your code"
+                            text="Ask about implementation, structure or technical decisions and get answers grounded in your own repository."
+                        >
+                            <div className="overflow-hidden rounded-2xl bg-background text-[12px] leading-6">
+                                <div className="px-4 pt-3 text-[11px] text-muted-foreground">
+                                    auth/SecurityConfig.java
                                 </div>
-                                <pre className="overflow-x-auto px-4 py-3 text-muted-foreground">
+                                <pre className="overflow-x-auto px-4 pb-4 pt-1 font-mono text-muted-foreground">
                                     <code>
-                                        <span className="text-violet-500">@Bean</span>
-                                        {"\n"}
-                                        <span className="text-sky-500">SecurityFilterChain</span>
-                                        {" chain(HttpSecurity http) {\n  return http\n    ."}
-                                        <span className="text-emerald-500">oauth2Login</span>
-                                        {"(withDefaults())\n    .build();\n}"}
+                                        {"@Bean\nSecurityFilterChain chain(HttpSecurity http) {\n  return http\n    .oauth2Login(withDefaults())\n    .build();\n}"}
                                     </code>
                                 </pre>
                             </div>
-                        </div>
+                        </Panel>
 
-                        {/* GitHub */}
-                        <div className="rounded-3xl border border-border bg-card p-7">
-                            <div className="mb-5 flex size-11 items-center justify-center rounded-xl bg-foreground/10 text-foreground">
-                                <GithubMark className="size-5" />
-                            </div>
-                            <h3 className="font-heading text-xl font-semibold">Works with GitHub</h3>
-                            <p className="mt-2 text-sm leading-7 text-muted-foreground">
-                                Sign in with GitHub OAuth and see your public and private
-                                repositories right away.
-                            </p>
-                            <ul className="mt-6 space-y-3 text-sm">
+                        <Panel
+                            title="Works with GitHub"
+                            text="Sign in with GitHub OAuth and see your public and private repositories right away."
+                        >
+                            <ul className="space-y-4 text-base">
                                 {["One-click GitHub sign in", "Public and private repos", "Default branch detected"].map((item) => (
-                                    <li key={item} className="flex items-center gap-2.5">
-                                        <span className="flex size-5 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-500">
-                                            <Check size={12} strokeWidth={3} />
-                                        </span>
+                                    <li key={item} className="flex items-center gap-3">
+                                        <Check size={18} className="text-[#0071e3]" strokeWidth={2.5} />
                                         {item}
                                     </li>
                                 ))}
                             </ul>
-                        </div>
+                        </Panel>
 
-                        {/* Structure */}
-                        <div className="rounded-3xl border border-border bg-card p-7">
-                            <div className="mb-5 flex size-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500">
-                                <Folder size={22} />
+                        <Panel
+                            title="See how it fits together"
+                            text="Explore files and folders and learn how the parts of a project connect."
+                        >
+                            <div className="space-y-2 rounded-2xl bg-background p-5 text-[13px] text-muted-foreground">
+                                <div className="flex items-center gap-2"><Folder size={14} /> src</div>
+                                <div className="flex items-center gap-2 pl-5"><Folder size={14} /> auth</div>
+                                <div className="flex items-center gap-2 pl-10 text-foreground"><FileCode2 size={14} /> SecurityConfig.java</div>
+                                <div className="flex items-center gap-2 pl-5"><Folder size={14} /> repos</div>
                             </div>
-                            <h3 className="font-heading text-xl font-semibold">See how it fits together</h3>
-                            <p className="mt-2 text-sm leading-7 text-muted-foreground">
-                                Explore files and folders and learn how the parts of a project connect.
-                            </p>
-                            <div className="mt-6 space-y-1.5 rounded-xl border border-border bg-background/70 p-4 font-mono text-[12px] text-muted-foreground">
-                                <div className="flex items-center gap-2"><Folder size={13} className="text-emerald-500" /> src</div>
-                                <div className="flex items-center gap-2 pl-5"><Folder size={13} /> auth</div>
-                                <div className="flex items-center gap-2 pl-10 text-foreground"><FileCode2 size={13} className="text-emerald-500" /> SecurityConfig.java</div>
-                                <div className="flex items-center gap-2 pl-5"><Folder size={13} /> repos</div>
-                            </div>
-                        </div>
+                        </Panel>
 
-                        {/* Sources */}
-                        <div className="rounded-3xl border border-border bg-card p-7 lg:col-span-2">
-                            <div className="mb-5 flex size-11 items-center justify-center rounded-xl bg-orange-500/10 text-orange-500">
-                                <FileCode2 size={22} />
-                            </div>
-                            <h3 className="font-heading text-xl font-semibold">Answers show their sources</h3>
-                            <p className="mt-2 max-w-md text-sm leading-7 text-muted-foreground">
-                                Every reply links back to the exact files and lines, so you can
-                                check it yourself.
-                            </p>
-                            <div className="mt-6 flex flex-wrap gap-2">
+                        <Panel
+                            title="Answers show their sources"
+                            text="Every reply links back to the exact files and lines, so you can check it yourself."
+                        >
+                            <div className="flex flex-wrap gap-2">
                                 {sources.map((source) => (
                                     <span
                                         key={source}
-                                        className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background/70 px-3 py-1.5 font-mono text-[11px] text-muted-foreground"
+                                        className="rounded-full bg-background px-3 py-1.5 text-xs text-muted-foreground"
                                     >
-                                        <Check size={12} className="text-orange-500" />
                                         {source}
                                     </span>
                                 ))}
                             </div>
-                        </div>
+                        </Panel>
                     </div>
                 </div>
             </section>
 
             {/* How it works */}
-            <section id="how-it-works" className="px-5 py-24 sm:px-8">
-                <div className="mx-auto max-w-6xl">
-                    <div className="max-w-2xl">
-                        <h2 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
-                            From repository to answers in three steps
-                        </h2>
-                    </div>
+            <section id="how-it-works" className="px-5 py-24 sm:py-32">
+                <div className="mx-auto max-w-5xl">
+                    <h2 className="mx-auto max-w-2xl text-center font-heading text-4xl font-semibold tracking-[-0.02em] sm:text-6xl">
+                        From repository to answers in three steps.
+                    </h2>
 
-                    <div className="relative mt-14 grid gap-10 md:grid-cols-3">
-                        <div
-                            aria-hidden
-                            className="absolute left-[16.6%] right-[16.6%] top-5 hidden border-t border-dashed border-border md:block"
-                        />
+                    <div className="mt-16 grid gap-12 md:grid-cols-3 md:gap-8">
                         {steps.map((step, index) => (
-                            <div key={step.title} className="relative">
-                                <div className="relative flex size-10 items-center justify-center rounded-full border border-primary/40 bg-background font-mono text-sm font-semibold text-primary">
+                            <div key={step.title} className="text-center md:text-left">
+                                <div className="font-heading text-6xl font-semibold tracking-tight text-muted-foreground/40">
                                     {index + 1}
                                 </div>
-                                <h3 className="mt-5 font-heading text-xl font-semibold">{step.title}</h3>
-                                <p className="mt-2 max-w-xs text-sm leading-7 text-muted-foreground">
+                                <h3 className="mt-4 font-heading text-xl font-semibold">{step.title}</h3>
+                                <p className="mx-auto mt-2 max-w-xs text-base leading-7 text-muted-foreground md:mx-0">
                                     {step.description}
                                 </p>
                             </div>
@@ -446,142 +283,91 @@ export default function Home() {
                 </div>
             </section>
 
-            {/* GitHub section */}
-            <section id="github" className="border-t border-border/60 bg-muted/20 px-5 py-24 sm:px-8">
-                <div className="mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[0.9fr_1.1fr]">
-                    <div>
-                        <h2 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
-                            Your GitHub, ready to explore
-                        </h2>
-                        <p className="mt-4 max-w-md text-base leading-7 text-muted-foreground">
-                            Sync your repositories, see what is indexed and open a chat on any
-                            project that is ready.
-                        </p>
-                        <GithubButton
-                            label="Connect your GitHub"
-                            className="mt-8 bg-foreground text-background shadow-lg"
-                        />
-                    </div>
+            {/* GitHub */}
+            <section id="github" className="px-5 py-24 sm:py-32">
+                <div className="mx-auto max-w-3xl text-center">
+                    <h2 className="font-heading text-4xl font-semibold tracking-[-0.02em] sm:text-6xl">
+                        Your GitHub, ready to explore.
+                    </h2>
+                    <p className="mx-auto mt-5 max-w-lg text-lg leading-8 text-muted-foreground">
+                        Sync your repositories, see what is indexed and open a chat on any
+                        project that is ready.
+                    </p>
+                </div>
 
-                    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-xl shadow-primary/5">
-                        <div className="flex items-center gap-2 border-b border-border bg-muted/30 px-5 py-3 text-sm font-medium">
-                            <GithubMark className="size-4" />
-                            Repositories
-                            <span className="ml-auto rounded-full border border-border bg-background px-2 py-0.5 font-mono text-xs text-muted-foreground">
-                                {repos.length}
-                            </span>
-                        </div>
-
-                        <ul className="divide-y divide-border">
-                            {repos.map((repo) => (
-                                <li key={repo.name} className="flex items-center gap-3 px-5 py-3.5">
-                                    <div className="min-w-0 flex-1">
-                                        <div className="flex items-center gap-2">
-                                            <span className="truncate text-sm font-semibold text-primary">
-                                                {repo.name}
-                                            </span>
-                                            {repo.isPrivate && (
-                                                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-                                                    <Lock size={10} /> Private
-                                                </span>
-                                            )}
-                                        </div>
-                                        <div className="mt-1 flex items-center gap-3 text-xs text-muted-foreground">
-                                            <span className="inline-flex items-center gap-1.5">
-                                                <span className={`size-2.5 rounded-full ${repo.dot}`} />
-                                                {repo.lang}
-                                            </span>
-                                            <span className="inline-flex items-center gap-1">
-                                                <Star size={12} /> {repo.stars}
-                                            </span>
-                                        </div>
+                <div className="mx-auto mt-14 max-w-3xl overflow-hidden rounded-[28px] bg-muted/60 p-2">
+                    <ul className="divide-y divide-border/70 rounded-3xl bg-card">
+                        {repos.map((repo) => (
+                            <li key={repo.name} className="flex items-center gap-4 px-6 py-4">
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex items-center gap-2">
+                                        <span className="truncate text-base font-medium">{repo.name}</span>
+                                        {repo.isPrivate && (
+                                            <Lock size={12} className="shrink-0 text-muted-foreground" aria-label="Private" />
+                                        )}
                                     </div>
+                                    <div className="mt-1 flex items-center gap-4 text-sm text-muted-foreground">
+                                        <span>{repo.lang}</span>
+                                        <span className="inline-flex items-center gap-1">
+                                            <Star size={13} /> {repo.stars}
+                                        </span>
+                                    </div>
+                                </div>
 
-                                    <span
-                                        className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium ${
-                                            repo.ready
-                                                ? "bg-emerald-500/10 text-emerald-500"
-                                                : "bg-muted text-muted-foreground"
-                                        }`}
-                                    >
-                                        {repo.status}
-                                    </span>
-                                </li>
-                            ))}
-                        </ul>
+                                <span
+                                    className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${
+                                        repo.ready
+                                            ? "bg-[#0071e3]/10 text-[#0071e3]"
+                                            : "bg-muted text-muted-foreground"
+                                    }`}
+                                >
+                                    {repo.status}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
 
-                        <div className="border-t border-border bg-muted/20 px-5 py-4">
-                            <ContributionGraph />
-                        </div>
-                    </div>
+                <div className="mt-10 text-center">
+                    <Link
+                        href="/login"
+                        className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-base font-medium transition ${blue}`}
+                    >
+                        <GithubMark className="size-[18px]" />
+                        Connect your GitHub
+                    </Link>
                 </div>
             </section>
 
             {/* CTA */}
-            <section className="px-5 pb-20 pt-24 sm:px-8">
-                <div className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-700 text-center text-white shadow-2xl shadow-blue-500/25">
-                    <div
-                        aria-hidden
-                        className="absolute -left-24 -top-24 size-80 rounded-full bg-cyan-300/25 blur-[90px]"
-                    />
-                    <div
-                        aria-hidden
-                        className="absolute -bottom-32 -right-16 size-96 rounded-full bg-fuchsia-400/20 blur-[100px]"
-                    />
-
-                    <div className="relative px-7 pb-8 pt-14 sm:px-12 sm:pt-16">
-                        <div className="mx-auto flex size-16 items-center justify-center rounded-2xl border border-white/25 bg-white/10 shadow-lg shadow-black/10 backdrop-blur">
-                            <GithubMark className="size-8" />
-                        </div>
-
-                        <h2 className="mt-7 font-heading text-3xl font-bold tracking-tight sm:text-5xl">
-                            Ready to understand your code?
-                        </h2>
-                        <p className="mx-auto mt-4 max-w-md text-sm leading-7 text-white/75 sm:text-base">
-                            Sign in with GitHub and start asking questions in minutes.
-                        </p>
-
-                        <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-                            <GithubButton
-                                label="Get started with GitHub"
-                                className="bg-white text-indigo-700 shadow-xl shadow-black/20 hover:bg-white/90"
-                            />
-                            <span className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-black/20 px-4 py-3 font-mono text-xs text-white/80 backdrop-blur">
-                                <span className="text-emerald-300">$</span>
-                                devpilot chat acme/payments-api
-                                <span className="caret inline-block h-3.5 w-[2px] bg-white/80" />
-                            </span>
-                        </div>
-                    </div>
-
-                    {/* GitHub-style activity strip, fades out towards the top */}
-                    <div
-                        aria-hidden
-                        className="relative mt-4 px-6 pb-6 [mask-image:linear-gradient(to_top,black,transparent)] sm:px-10"
+            <section className="px-5 pb-24 pt-16 sm:pb-32">
+                <div className="mx-auto max-w-5xl rounded-[32px] bg-foreground px-6 py-20 text-center text-background sm:py-28">
+                    <h2 className="mx-auto max-w-2xl font-heading text-4xl font-semibold tracking-[-0.02em] sm:text-6xl">
+                        Ready to understand your code?
+                    </h2>
+                    <p className="mx-auto mt-5 max-w-md text-lg leading-8 opacity-70">
+                        Sign in with GitHub and start asking questions in minutes.
+                    </p>
+                    <Link
+                        href="/login"
+                        className={`mt-9 inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-base font-medium transition ${blue}`}
                     >
-                        <ContributionGraph tone="light" cols={44} />
-                    </div>
+                        <GithubMark className="size-[18px]" />
+                        Get started with GitHub
+                    </Link>
                 </div>
             </section>
 
             {/* Footer */}
-            <footer className="border-t border-border/60 px-5 py-8 sm:px-8">
-                <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-xs text-muted-foreground sm:flex-row">
+            <footer className="border-t border-border/60 px-5 py-8">
+                <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 text-xs text-muted-foreground sm:flex-row">
                     <p>
                         © <CopyrightYear /> DevPilot. Built for developers.
                     </p>
-
                     <nav className="flex items-center gap-6">
-                        <Link href="#features" className="transition hover:text-foreground">
-                            Features
-                        </Link>
-                        <Link href="#how-it-works" className="transition hover:text-foreground">
-                            How it works
-                        </Link>
-                        <Link href="/login" className="inline-flex items-center gap-1.5 transition hover:text-foreground">
-                            <GithubMark className="size-3.5" />
-                            Sign in
-                        </Link>
+                        <Link href="#features" className="transition hover:text-foreground">Features</Link>
+                        <Link href="#how-it-works" className="transition hover:text-foreground">How it works</Link>
+                        <Link href="/login" className="transition hover:text-foreground">Sign in</Link>
                     </nav>
                 </div>
             </footer>

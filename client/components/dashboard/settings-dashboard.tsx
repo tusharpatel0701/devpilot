@@ -1,23 +1,12 @@
-
 "use client";
 
 import { useMemo, useState } from "react";
 
-import {
-  AlertCircle,
-  FolderGit2,
-  RefreshCw,
-  SearchX,
-} from "lucide-react";
+import { AlertCircle, RefreshCw } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from "@/components/ui/alert";
-
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -38,20 +27,12 @@ type StatusFilter =
   | "FAILED"
   | "PENDING";
 
-const FILTERS: {
-  value: StatusFilter;
-  label: string;
-  dot?: string;
-}[] = [
+const FILTERS: { value: StatusFilter; label: string }[] = [
   { value: "ALL", label: "All" },
-  { value: "READY", label: "Indexed", dot: "bg-emerald-500" },
-  { value: "INDEXING", label: "Indexing", dot: "bg-indigo-500" },
-  { value: "FAILED", label: "Failed", dot: "bg-red-500" },
-  {
-    value: "PENDING",
-    label: "Not indexed",
-    dot: "bg-muted-foreground/50",
-  },
+  { value: "READY", label: "Indexed" },
+  { value: "INDEXING", label: "Indexing" },
+  { value: "FAILED", label: "Failed" },
+  { value: "PENDING", label: "Not indexed" },
 ];
 
 /** Convert backend index status into dashboard filter category. */
@@ -69,35 +50,15 @@ function getBucket(indexStatus: string): StatusFilter {
 
 function RepoCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-xl border border-border/60 bg-card">
-      <Skeleton className="h-1 w-full rounded-none" />
-
-      <div className="space-y-5 p-5">
-        <div className="flex items-center gap-3.5">
-          <Skeleton className="h-12 w-12 shrink-0 rounded-2xl" />
-
-          <div className="flex-1 space-y-2">
-            <Skeleton className="h-3 w-1/4" />
-            <Skeleton className="h-5 w-2/3" />
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-3/4" />
-        </div>
-
-        <div className="flex gap-2">
-          <Skeleton className="h-6 w-20 rounded-full" />
-          <Skeleton className="h-6 w-16 rounded-md" />
-        </div>
-
-        <Skeleton className="h-20 w-full rounded-xl" />
+    <div className="space-y-4 rounded-xl border border-border p-5">
+      <Skeleton className="h-5 w-2/3" />
+      <div className="space-y-2">
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-3/4" />
       </div>
-
-      <div className="flex items-center justify-between border-t border-border/60 bg-muted/20 px-5 py-4">
-        <Skeleton className="h-8 w-20" />
-        <Skeleton className="h-8 w-28" />
+      <div className="flex items-center justify-between pt-2">
+        <Skeleton className="h-4 w-20" />
+        <Skeleton className="h-8 w-24" />
       </div>
     </div>
   );
@@ -180,7 +141,7 @@ export function RepoDashboard() {
   }
 
   return (
-    <main className="space-y-10">
+    <main className="space-y-12">
       <DashboardHeader
         searchValue={search}
         onSearchChange={setSearch}
@@ -190,21 +151,13 @@ export function RepoDashboard() {
 
       {showContent && <OverviewDashboard repos={repos} />}
 
-      <section className="space-y-5">
+      <section className="space-y-6">
         {/* Section header */}
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2.5">
-              <h2 className="text-2xl font-semibold tracking-tight">
-                Repositories
-              </h2>
-
-              {showContent && (
-                <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">
-                  {repos.length}
-                </span>
-              )}
-            </div>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1.5">
+            <h2 className="font-heading text-2xl font-semibold tracking-tight">
+              Repositories
+            </h2>
 
             <p className="text-sm text-muted-foreground">
               {isFiltering
@@ -229,12 +182,12 @@ export function RepoDashboard() {
           </Button>
         </div>
 
-        {/* Status filter */}
+        {/* Status filter: plain text tabs */}
         {showContent && repos.length > 0 && (
           <div
             role="group"
             aria-label="Filter repositories by index status"
-            className="flex w-full max-w-full gap-1 overflow-x-auto rounded-xl border border-border/60 bg-muted/40 p-1 sm:w-fit"
+            className="flex gap-6 overflow-x-auto border-b border-border"
           >
             {FILTERS.map((filter) => {
               const isActive = statusFilter === filter.value;
@@ -246,32 +199,15 @@ export function RepoDashboard() {
                   aria-pressed={isActive}
                   onClick={() => setStatusFilter(filter.value)}
                   className={cn(
-                    "inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
+                    "-mb-px shrink-0 border-b-2 pb-3 text-sm transition-colors",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     isActive
-                      ? "bg-background text-foreground shadow-sm ring-1 ring-border/60"
-                      : "text-muted-foreground hover:text-foreground"
+                      ? "border-foreground font-medium text-foreground"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  {filter.dot && (
-                    <span
-                      className={cn(
-                        "h-1.5 w-1.5 rounded-full",
-                        filter.dot
-                      )}
-                    />
-                  )}
-
-                  {filter.label}
-
-                  <span
-                    className={cn(
-                      "text-xs tabular-nums",
-                      isActive
-                        ? "text-foreground/70"
-                        : "text-muted-foreground/70"
-                    )}
-                  >
+                  {filter.label}{" "}
+                  <span className="tabular-nums text-muted-foreground">
                     {counts[filter.value]}
                   </span>
                 </button>
@@ -282,7 +218,7 @@ export function RepoDashboard() {
 
         {/* Loading */}
         {isLoading && (
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {Array.from({ length: 6 }).map((_, index) => (
               <RepoCardSkeleton key={index} />
             ))}
@@ -291,12 +227,10 @@ export function RepoDashboard() {
 
         {/* Error */}
         {isError && (
-          <Alert variant="destructive" className="rounded-xl">
+          <Alert variant="destructive">
             <AlertCircle className="h-4 w-4" />
 
-            <AlertTitle>
-              Could not load repositories
-            </AlertTitle>
+            <AlertTitle>Could not load repositories</AlertTitle>
 
             <AlertDescription className="flex flex-col items-start gap-3">
               {error instanceof Error
@@ -316,27 +250,14 @@ export function RepoDashboard() {
 
         {/* Empty */}
         {showContent && filteredRepos.length === 0 && (
-          <div className="relative flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-border px-6 py-20 text-center">
-            <div
-              aria-hidden
-              className="pointer-events-none absolute left-1/2 top-0 h-48 w-72 -translate-x-1/2 rounded-full bg-primary/10 blur-3xl"
-            />
-
-            <div className="relative mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 text-primary ring-1 ring-inset ring-primary/20">
-              {isFiltering ? (
-                <SearchX className="h-7 w-7" />
-              ) : (
-                <FolderGit2 className="h-7 w-7" />
-              )}
-            </div>
-
-            <h3 className="relative text-lg font-semibold tracking-tight">
+          <div className="py-24 text-center">
+            <h3 className="font-heading text-xl font-semibold tracking-tight">
               {isFiltering
                 ? "No repositories match your filters"
                 : "No repositories yet"}
             </h3>
 
-            <p className="relative mt-1.5 max-w-md text-sm leading-relaxed text-muted-foreground">
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
               {isFiltering
                 ? "Try another name, owner, description or language, or switch the status filter."
                 : "Sync your GitHub account to bring your repositories into DevPilot."}
@@ -345,14 +266,14 @@ export function RepoDashboard() {
             {isFiltering ? (
               <Button
                 variant="outline"
-                className="relative mt-6"
+                className="mt-6"
                 onClick={clearFilters}
               >
                 Clear filters
               </Button>
             ) : (
               <Button
-                className="relative mt-6 shadow-sm shadow-primary/25"
+                className="mt-6"
                 onClick={() => refreshMutation.mutate()}
                 disabled={refreshMutation.isPending}
               >
@@ -370,7 +291,7 @@ export function RepoDashboard() {
 
         {/* Repository grid */}
         {showContent && filteredRepos.length > 0 && (
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {filteredRepos.map((repo) => (
               <RepoCard
                 key={repo.id}
