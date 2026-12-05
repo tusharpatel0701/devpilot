@@ -15,6 +15,7 @@
   <img src="https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot" />
   <img src="https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
   <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
+  <img src="https://img.shields.io/badge/Google_Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Google Gemini" />
 </p>
 
 ---
@@ -53,7 +54,7 @@ Instead of asking an AI model generic programming questions, developers can ask 
 - Fetch repository file structures.
 - Filter files before processing.
 - Split source code into manageable chunks.
-- Generate vector embeddings using Ollama.
+- Generate vector embeddings using Google's Gemini Embedding API.
 - Store embeddings in PostgreSQL with PGVector.
 - Track indexing status and progress.
 
@@ -64,10 +65,10 @@ DevPilot uses Retrieval-Augmented Generation (RAG) to provide answers based on t
 The workflow:
 
 1. Developer submits a question.
-2. The question is converted into an embedding.
+2. The question is converted into an embedding using Gemini.
 3. Relevant code chunks are retrieved using vector similarity.
-4. Retrieved context is provided to the language model.
-5. The model generates a context-aware response.
+4. Retrieved context is provided to Gemini.
+5. Gemini generates a context-aware response.
 
 ### 4. File-Level Code Citations
 
@@ -109,7 +110,7 @@ flowchart TD
     C --> F[Repository Indexing Service]
     F --> E
     F --> G[Code Chunking]
-    G --> H[Ollama Embeddings]
+    G --> H[Gemini Embeddings]
 
     H --> I[PostgreSQL + PGVector]
 
@@ -118,7 +119,7 @@ flowchart TD
     C --> K[Semantic Search]
     K --> I
     I --> L[Relevant Code Context]
-    L --> M[Groq LLM]
+    L --> M[Gemini LLM]
     M --> N[AI Response with File Citations]
     N --> B
 ```
@@ -133,15 +134,17 @@ flowchart TD
 | Styling | Tailwind CSS, UI components |
 | Backend | Java, Spring Boot |
 | Authentication | GitHub OAuth 2.0 |
-| LLM Provider | Groq API |
-| Chat Model | GPT-OSS-20B |
-| Embedding Model | Ollama — nomic-embed-text |
+| AI Provider | Google Gemini API |
+| Chat Model | Gemini 2.5 Flash |
+| Embedding Model | Gemini Embedding 001 |
+| Embedding Dimensions | 768 |
 | Database | PostgreSQL |
 | Vector Search | PGVector |
 | Containerization | Docker, Docker Compose |
 | Version Control | Git, GitHub |
 
 ---
+
 ## Repository Indexing Workflow
 
 DevPilot implements an asynchronous repository indexing pipeline that transforms GitHub source code into searchable vector embeddings.
@@ -199,7 +202,8 @@ Eligible source files are fetched and divided into smaller chunks using the `Cod
 **5. Embedding Generation and Vector Storage**
 
 - Code chunks are collected into batches.
-- Ollama generates embeddings using `nomic-embed-text`.
+- Google's Gemini Embedding API generates embeddings using `gemini-embedding-001`.
+- Embeddings are generated with 768 dimensions.
 - Generated vectors are stored in PostgreSQL using PGVector.
 - Progress counters are periodically updated.
 - GitHub API requests are rate-limited to avoid excessive requests.
@@ -255,14 +259,14 @@ READY
 | Repository access | GitHub API |
 | File processing | Custom file filtering |
 | Code segmentation | CodeChunker |
-| Embedding generation | Ollama |
+| Embedding generation | Gemini Embedding API |
+| Embedding model | gemini-embedding-001 |
 | Vector storage | PostgreSQL + PGVector |
 | Progress tracking | PostgreSQL status updates |
 | Frontend updates | Periodic REST API polling |
 | Error handling | Failed status and error recording |
 
 **Design principle:** Separate synchronous request initialization from asynchronous repository processing to keep the API responsive while large repositories are indexed.
-
 
 ---
 
@@ -284,19 +288,19 @@ Large source files are divided into smaller chunks to make retrieval more effect
 
 **Step 4 — Embedding Generation**
 
-Ollama generates vector representations of the code chunks using `nomic-embed-text`.
+Gemini Embedding API generates vector representations of the code chunks using `gemini-embedding-001`.
 
 **Step 5 — Vector Storage**
 
-The generated embeddings are stored in PostgreSQL using PGVector.
+The generated embeddings are stored in PostgreSQL using PGVector with 768 dimensions.
 
 **Step 6 — Semantic Retrieval**
 
-When a developer asks a question, DevPilot searches for semantically relevant code chunks.
+When a developer asks a question, DevPilot converts the query into an embedding and searches for semantically relevant code chunks using vector similarity.
 
 **Step 7 — Contextual Answer Generation**
 
-The retrieved code context is sent to Groq's language model, which generates a response grounded in the repository.
+The retrieved code context is sent to Google's Gemini 2.5 Flash model, which generates a response grounded in the repository.
 
 **Step 8 — Source Attribution**
 
@@ -359,13 +363,12 @@ Make sure you have installed:
 - [Maven](https://maven.apache.org/)
 - [Node.js](https://nodejs.org/)
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-- [Ollama](https://ollama.com/)
 - [Git](https://git-scm.com/)
 
 You will also need:
 
 - A GitHub OAuth application.
-- A Groq API key.
+- A Google Gemini API key.
 
 ### 1. Clone the repository
 
@@ -389,21 +392,7 @@ Verify the running containers:
 docker ps
 ```
 
-### 3. Configure Ollama
-
-Start Ollama and download the embedding model:
-
-```bash
-ollama pull nomic-embed-text
-```
-
-Make sure Ollama is running and accessible at:
-
-```text
-http://localhost:11434
-```
-
-### 4. Configure environment variables
+### 3. Configure environment variables
 
 Create the required environment variables before starting the backend.
 
@@ -414,7 +403,7 @@ $env:DB_URL="jdbc:postgresql://localhost:5433/devpilot"
 $env:DB_USERNAME="postgres"
 $env:DB_PASSWORD="YOUR_DB_PASSWORD"
 
-$env:GROQ_API_KEY="YOUR_GROQ_API_KEY"
+$env:GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
 
 $env:GITHUB_CLIENT_ID="YOUR_GITHUB_CLIENT_ID"
 $env:GITHUB_CLIENT_SECRET="YOUR_GITHUB_CLIENT_SECRET"
@@ -425,9 +414,11 @@ $env:TOKEN_ENCRYPTOR_SALT="YOUR_ENCRYPTION_SALT"
 
 Configure the GitHub OAuth callback URL according to your backend's OAuth configuration.
 
+You can obtain a Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey).
+
 **Security:** Never commit API keys, OAuth secrets, database passwords, or encryption credentials to GitHub.
 
-### 5. Run the backend
+### 4. Run the backend
 
 Open a terminal:
 
@@ -447,7 +438,7 @@ If Maven is installed globally, you can also use:
 mvn spring-boot:run
 ```
 
-### 6. Run the frontend
+### 5. Run the frontend
 
 Open another terminal.
 
@@ -486,7 +477,7 @@ The backend uses environment variables for sensitive configuration.
 | `DB_URL` | PostgreSQL JDBC connection URL |
 | `DB_USERNAME` | PostgreSQL username |
 | `DB_PASSWORD` | PostgreSQL password |
-| `GROQ_API_KEY` | Groq API authentication key |
+| `GEMINI_API_KEY` | Google Gemini API authentication key |
 | `GITHUB_CLIENT_ID` | GitHub OAuth client ID |
 | `GITHUB_CLIENT_SECRET` | GitHub OAuth client secret |
 | `TOKEN_ENCRYPTOR_PASSWORD` | Token encryption password |
@@ -503,6 +494,7 @@ DevPilot brings together several important software engineering concepts:
 - **Retrieval-Augmented Generation:** Combines semantic retrieval with LLM-based generation.
 - **Vector Search:** Uses PGVector for similarity-based code retrieval.
 - **Code Chunking:** Breaks source files into smaller, searchable units.
+- **Gemini Integration:** Uses Gemini 2.5 Flash for contextual AI responses and Gemini Embedding 001 for code embeddings.
 - **Source Attribution:** Connects generated explanations to supporting repository files.
 - **OAuth 2.0:** Provides GitHub-based authentication.
 - **REST APIs:** Connects the frontend and backend.
