@@ -9,6 +9,15 @@
 </p>
 
 <p align="center">
+  <a href="https://devpilot-bice.vercel.app/">
+    <img src="https://img.shields.io/badge/Live_Demo-Visit_DevPilot-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo" />
+  </a>
+  <a href="https://github.com/tusharpatel0701/devpilot">
+    <img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Repository" />
+  </a>
+</p>
+
+<p align="center">
   <img src="https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=next.js&logoColor=white" alt="Next.js" />
   <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React" />
   <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
@@ -17,6 +26,28 @@
   <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
   <img src="https://img.shields.io/badge/Google_Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Google Gemini" />
 </p>
+
+---
+
+## Live Demo
+
+**Try DevPilot:** https://devpilot-bice.vercel.app/
+
+DevPilot is deployed with a separately hosted frontend, backend, and PostgreSQL database.
+
+| Component | Deployment Platform | URL |
+|---|---|---|
+| Frontend | Vercel | https://devpilot-bice.vercel.app/ |
+| Backend API | Render | https://devpilot-backend-kymc.onrender.com |
+| Database | Supabase | PostgreSQL + PGVector |
+
+**Deployment Architecture:**
+- Next.js frontend hosted on Vercel.
+- Spring Boot backend deployed on Render.
+- Supabase PostgreSQL used for persistent application data and vector storage.
+- Google Gemini API powers AI responses and embedding generation.
+
+> Note: The backend uses Render's free hosting tier, which may experience cold starts after periods of inactivity.
 
 ---
 
@@ -112,7 +143,7 @@ flowchart TD
     F --> G[Code Chunking]
     G --> H[Gemini Embeddings]
 
-    H --> I[PostgreSQL + PGVector]
+    H --> I[Supabase PostgreSQL + PGVector]
 
     A --> J[Repository Chat]
     J --> C
@@ -122,6 +153,21 @@ flowchart TD
     L --> M[Gemini LLM]
     M --> N[AI Response with File Citations]
     N --> B
+```
+
+### Deployment Architecture
+
+```mermaid
+flowchart TD
+    A[User Browser] --> B[Vercel]
+    B --> C[Next.js Frontend]
+
+    C --> D[Render]
+    D --> E[Spring Boot Backend]
+
+    E --> F[Supabase PostgreSQL]
+    E --> G[Google Gemini API]
+    E --> H[GitHub API]
 ```
 
 ---
@@ -141,6 +187,9 @@ flowchart TD
 | Database | PostgreSQL |
 | Vector Search | PGVector |
 | Containerization | Docker, Docker Compose |
+| Frontend Hosting | Vercel |
+| Backend Hosting | Render |
+| Database Hosting | Supabase |
 | Version Control | Git, GitHub |
 
 ---
@@ -305,6 +354,57 @@ The retrieved code context is sent to Google's Gemini 2.5 Flash model, which gen
 **Step 8 — Source Attribution**
 
 Relevant file references are attached to the response so developers can inspect the supporting implementation.
+
+---
+
+## Deployment and Infrastructure
+
+DevPilot is deployed using separate hosting services for the frontend, backend, and database.
+
+### Frontend — Vercel
+
+- Next.js application deployed on Vercel.
+- Production frontend URL: https://devpilot-bice.vercel.app/
+- Environment variables configured through Vercel project settings.
+
+### Backend — Render
+
+- Spring Boot application deployed on Render using Docker.
+- Production backend URL: https://devpilot-backend-kymc.onrender.com
+- Database and AI credentials are configured using Render environment variables.
+
+### Database — Supabase
+
+- Hosted PostgreSQL database.
+- PGVector extension enabled for vector storage and similarity search.
+- Database connection configured through the Supabase connection pooler.
+- SSL-enabled database connection.
+
+### Production Environment Variables
+
+**Frontend (Vercel):**
+
+| Variable | Description |
+|---|---|
+| `NEXT_PUBLIC_API_URL` | Backend API URL |
+| `NEXT_PUBLIC_API_BASE_URL` | Backend API base URL |
+
+**Backend (Render):**
+
+| Variable | Description |
+|---|---|
+| `DB_URL` | Supabase PostgreSQL JDBC URL |
+| `DB_USERNAME` | PostgreSQL username |
+| `DB_PASSWORD` | PostgreSQL password |
+| `GEMINI_API_KEY` | Google Gemini API key |
+| `GITHUB_CLIENT_ID` | GitHub OAuth client ID |
+| `GITHUB_CLIENT_SECRET` | GitHub OAuth client secret |
+| `TOKEN_ENCRYPTOR_PASSWORD` | Token encryption password |
+| `TOKEN_ENCRYPTOR_SALT` | Token encryption salt |
+| `FRONTEND_URL` | Production frontend URL |
+| `CORS_ALLOWED_ORIGINS` | Allowed frontend origin |
+
+All production credentials are configured through hosting platform environment settings and are not committed to the repository.
 
 ---
 
@@ -500,6 +600,7 @@ DevPilot brings together several important software engineering concepts:
 - **REST APIs:** Connects the frontend and backend.
 - **Database Integration:** Uses PostgreSQL for persistent storage.
 - **Containerization:** Uses Docker to simplify infrastructure setup.
+- **Cloud Deployment:** Deploys the frontend, backend, and database using Vercel, Render, and Supabase.
 
 ---
 
@@ -514,7 +615,7 @@ Potential enhancements for DevPilot include:
 - [ ] Automated code review.
 - [ ] Pull request analysis.
 - [ ] More advanced retrieval and reranking.
-- [ ] Production deployment and monitoring.
+- [ ] Production monitoring and performance optimization.
 
 ---
 
@@ -557,4 +658,9 @@ GitHub: [@tusharpatel0701](https://github.com/tusharpatel0701)
   <strong>DevPilot</strong>
   <br />
   <i>Your codebase, understood by AI.</i>
+</p>
+
+<p align="center">
+  <a href="https://devpilot-bice.vercel.app/">Live Demo</a> ·
+  <a href="https://github.com/tusharpatel0701/devpilot">GitHub Repository</a>
 </p>
