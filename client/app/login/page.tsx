@@ -26,13 +26,16 @@ import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import { useCurrentUser } from "@/hooks/use-auth";
 
-// Backend URL
-const API_URL =
-    process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
+// // Backend URL
+// const API_URL =
+//     process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 
-// GitHub OAuth2 login URL
-const getGitHubLoginUrl = () =>
-    `${API_URL}/oauth2/authorization/github`;
+// // GitHub OAuth2 login URL
+// const getGitHubLoginUrl = () =>
+//     `${API_URL}/oauth2/authorization/github`;
+
+// GitHub OAuth2 login URL (same domain, proxied to the backend by next.config.ts)
+const getGitHubLoginUrl = () => "/oauth2/authorization/github";
 
 // Loading component
 function LoginLoading() {
